@@ -1,5 +1,7 @@
 from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator
 from django.db import models
+from django.urls import reverse
 from django.utils import timezone
 
 from AccountApp.models import Doctor, Patient
@@ -12,7 +14,11 @@ class Appointment(models.Model):
         CANCELLED = "CANCELLED", "Annulé"
 
     reason = models.TextField()
-    prescription = models.FileField(blank=True, upload_to="prescriptions/")
+    prescription = models.FileField(
+        blank=True,
+        upload_to="prescriptions/",
+        validators=[FileExtensionValidator(allowed_extensions=["pdf"])],
+    )
     status = models.CharField(
         max_length=10, choices=Status.choices, default=Status.PENDING
     )
@@ -40,7 +46,10 @@ class Appointment(models.Model):
         ]
 
     def __str__(self):
-        return f"Rdv pour la raison : {self.reason}"
+        return f"{self.patient} - Dr. {self.doctor} ({self.appointment_date:%d/%m/%Y %H:%M})"
+
+    def get_absolute_url(self):
+        return reverse("detail_rdv_pk", kwargs={"pk": self.pk})
 
     def clean(self):
         super().clean()

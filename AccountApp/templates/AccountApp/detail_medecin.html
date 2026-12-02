@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Détails du médecin</title>
+</head>
+<body>
+    <h1>Dr. {{ doctor.first_name }} {{ doctor.last_name }} ({{ doctor.username }})</h1>
+    <p>Email : {{ doctor.email }}</p>
+    <p>Numéro d'inscription : {{ doctor.license_number }}</p>
+    <p>Téléphone : {{ doctor.phone }}</p>
+
+    <h2>Spécialités</h2>
+    <ul>
+        {% for spec in doctor.specialities.all %}
+            <li>{{ spec.name }}</li>
+        {% empty %}
+            <li>Aucune spécialité.</li>
+        {% endfor %}
+    </ul>
+
+    <h2>Rendez-vous et patients</h2>
+    <table border="1">
+        <tr>
+            <th>Date</th>
+            <th>Patient</th>
+            <th>Durée</th>
+            <th>Statut</th>
+            <th>Motif</th>
+        </tr>
+        {% for rdv in doctor.appointments.all %}
+        <tr>
+            <td>{{ rdv.appointment_date|date:"d/m/Y H:i" }}</td>
+            <td>{{ rdv.patient.first_name }} {{ rdv.patient.last_name }}</td>
+            <td>{{ rdv.duration_minutes }} min</td>
+            <td>{{ rdv.get_status_display }}</td>
+            <td>{{ rdv.reason }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">Aucun rendez-vous pour ce médecin.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <p><a href="{% url 'list_medecin' %}">&laquo; Retour à la liste des médecins</a></p>
+</body>
+</html>

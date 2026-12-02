@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Détails du rendez-vous</title>
+</head>
+<body>
+    <h1>Détails du rendez-vous</h1>
+    <p><strong>Patient :</strong> {{ rdv.patient.first_name }} {{ rdv.patient.last_name }} ({{ rdv.patient.username }})</p>
+    <p><strong>Médecin :</strong> Dr. {{ rdv.doctor.first_name }} {{ rdv.doctor.last_name }} ({{ rdv.doctor.username }})</p>
+    <p><strong>Date :</strong> {{ rdv.appointment_date|date:"d/m/Y H:i" }}</p>
+    <p><strong>Durée :</strong> {{ rdv.duration_minutes }} min</p>
+    <p><strong>Statut :</strong> {{ rdv.get_status_display }}</p>
+    <p><strong>Motif :</strong> {{ rdv.reason }}</p>
+    <p>
+        <strong>Ordonnance :</strong>
+        {% if rdv.prescription %}
+            <a href="{{ rdv.prescription.url }}">Télécharger l'ordonnance</a>
+        {% else %}
+            Aucune ordonnance
+        {% endif %}
+    </p>
+    <p><a href="{% url 'list_rdv' %}">&laquo; Retour à la liste des rendez-vous</a></p>
+</body>
+</html>

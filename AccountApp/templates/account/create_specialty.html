@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ajouter une spécialité</title>
+</head>
+<body>
+    <h1>Ajouter une spécialité</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Enregistrer</button>
+    </form>
+    <p><a href="{% url 'list_specialty' %}">&laquo; Retour à la liste des spécialités</a></p>
+</body>
+</html>

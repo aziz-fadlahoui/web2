@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des spécialités</title>
+</head>
+<body>
+    <h1>Liste des spécialités</h1>
+    <p><a href="{% url 'create_specialty' %}">Ajouter une spécialité</a></p>
+    <ul>
+        {% for spec in specialties %}
+            <li><a href="{% url 'detail_specialty' spec.id %}">{{ spec.name }}</a></li>
+        {% empty %}
+            <li>Aucune spécialité disponible.</li>
+        {% endfor %}
+    </ul>
+    <p><a href="{% url 'home' %}">&laquo; Retour à l'accueil</a></p>
+</body>
+</html>

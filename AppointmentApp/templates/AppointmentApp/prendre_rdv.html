@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Prendre un rendez-vous</title>
+</head>
+<body>
+    <h1>Nouveau rendez-vous pour {{ patient.username }}</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Enregistrer</button>
+    </form>
+    <p><a href="{% url 'mes_rdv' patient.id %}">&laquo; Retour aux rendez-vous</a></p>
+</body>
+</html>
