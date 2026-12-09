@@ -5,36 +5,43 @@
     <title>Liste des patients</title>
 </head>
 <body>
-    <h1>Liste des patients</h1>
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr>
-                <th>Username</th>
-                <th>Nom</th>
-                <th>Prénom</th>
-                <th>CIN</th>
-                <th>Téléphone</th>
-                <th>Rendez-vous</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for patient in patients %}
-            <tr>
-                <td>{{ patient.username }}</td>
-                <td>{{ patient.last_name }}</td>
-                <td>{{ patient.first_name }}</td>
-                <td>{{ patient.national_id }}</td>
-                <td>{{ patient.phone }}</td>
-                <td>
-                    <a href="{% url 'mes_rdv' patient.id %}">Mes rendez-vous</a>
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="6">Aucun patient trouvé.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
+    <h1>Liste des patients </h1>
+    {% if user.is_authenticated %}
+        <p>
+            Connecté : {{ user.username }}
+            <form method="post" action="{% url 'logout' %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit">Se déconnecter</button>
+            </form>
+        </p>
+    {% else %}
+        <p><a href="{% url 'login' %}">Se connecter</a></p>
+    {% endif %}
+    <table border="1">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nom d'utilisateur</th>
+          <th>Numéro CIN</th>
+          <th>Téléphone</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in patients %}
+        <tr>
+          <td>{{ d.id }}</td>
+          <td>{{ d.username }}</td>
+          <td>{{ d.national_id }}</td>
+          <td>{{ d.phone }}</td>
+          <td><a href="{% url 'mes_rdv' d.id %}">Mes rendez-vous</a></td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5">Aucun patient trouvé.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
     </table>
     <p><a href="{% url 'home' %}">&laquo; Retour à l'accueil</a></p>
 </body>

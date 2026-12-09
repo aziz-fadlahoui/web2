@@ -1,8 +1,10 @@
+from django.contrib.auth.views import LoginView, LogoutView
 from django.http import HttpResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DetailView, ListView
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
+from AppointmentApp.forms import AppointmentUpdateForm
 from AppointmentApp.models import Appointment
 
 from .models import Doctor, Patient, Specialty
@@ -14,6 +16,19 @@ def home(request):
 
 def bonjour(request, classe):
     return HttpResponse(f"Bonjour {classe}")
+
+
+class PatientLoginView(LoginView):
+    template_name = "account/login.html"
+
+    def get_success_url(self):
+        if hasattr(self.request.user, "patient"):
+            return reverse_lazy("mes_rdv", kwargs={"patient_id": self.request.user.patient.id})
+        return reverse_lazy("home")
+
+
+class PatientLogoutView(LogoutView):
+    next_page = reverse_lazy("login")
 
 
 class ListMedecin(ListView):
@@ -43,6 +58,31 @@ def MesRdv(request, patient_id):
         "AccountApp/mes_rdv.html",
         {"patient": patient, "appointments": appointments},
     )
+
+
+class UpdateRdv(UpdateView):
+    model = Appointment
+    form_class = AppointmentUpdateForm
+    queryset = Appointment.objects.filter(status=Appointment.Status.PENDING)
+    template_name = "AccountApp/update_rdv.html"
+
+    def get_success_url(self):
+        return reverse_lazy("mes_rdv", kwargs={"patient_id": self.object.patient_id})
+
+
+def annuler_rdv(request, rdv_id):
+    rdv = get_object_or_404(Appointment, pk=rdv_id)
+    if request.method == "POST":
+        rdv.status = Appointment.Status.CANCELLED
+        rdv.save()
+    return redirect("mes_rdv", patient_id=rdv.patient_id)
+
+
+class DeleteRdv(DeleteView):
+    model = Appointment
+    template_name = "AccountApp/delete_rdv.html"
+    context_object_name = "rdv"
+    success_url = reverse_lazy("list_patient")
 
 
 class ListSpecialty(ListView):

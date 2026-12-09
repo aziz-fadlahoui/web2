@@ -6,7 +6,19 @@
 </head>
 <body>
     <h1>Hello 3a26</h1>
+    {% if user.is_authenticated %}
+        <p>Connecté : {{ user.username }}</p>
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Se déconnecter</button>
+        </form>
+    {% else %}
+        <p><a href="{% url 'login' %}">Se connecter (Patient)</a></p>
+    {% endif %}
     <ul>
+        {% if user.is_authenticated and user.patient %}
+            <li><a href="{% url 'mes_rdv' user.patient.id %}">Mes rendez-vous</a></li>
+        {% endif %}
         <li><a href="{% url 'list_specialty' %}">Liste des spécialités</a></li>
         <li><a href="{% url 'list_medecin' %}">Liste des médecins</a></li>
         <li><a href="{% url 'list_patient' %}">Liste des patients</a></li>

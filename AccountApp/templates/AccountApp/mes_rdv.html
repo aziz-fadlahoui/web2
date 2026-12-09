@@ -6,6 +6,17 @@
 </head>
 <body>
     <h1>Rendez-vous de {{ patient.username }}</h1>
+    {% if user.is_authenticated %}
+        <p>
+            Connecté : {{ user.username }}
+            <form method="post" action="{% url 'logout' %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit">Se déconnecter</button>
+            </form>
+        </p>
+    {% else %}
+        <p><a href="{% url 'login' %}">Se connecter</a></p>
+    {% endif %}
     <p><a href="{% url 'prendre_rdv' patient.id %}">Prendre un rendez-vous</a></p>
     <table border="1" cellpadding="6">
         <thead>
@@ -15,6 +26,9 @@
                 <th>Durée</th>
                 <th>Statut</th>
                 <th>Détails</th>
+                <th>Modifier</th>
+                <th>Annuler</th>
+                <th>Supprimer</th>
             </tr>
         </thead>
         <tbody>
@@ -27,10 +41,24 @@
                 <td>
                     <a href="{% url 'detail_rdv' patient.id rdv.id %}">Détails</a>
                 </td>
+                <td>
+                    {% if rdv.status == 'PENDING' %}
+                        <a href="{% url 'update_rdv' rdv.id %}">UpdateRdv</a>
+                    {% endif %}
+                </td>
+                <td>
+                    <form method="post" action="{% url 'annuler_rdv' rdv.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" {% if rdv.status == 'CANCELLED' %}disabled{% endif %}>Annuler</button>
+                    </form>
+                </td>
+                <td>
+                    <a href="{% url 'delete_rdv' rdv.id %}">Supprimer</a>
+                </td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="5">Aucun rendez-vous pour ce patient.</td>
+                <td colspan="8">Aucun rendez-vous pour ce patient.</td>
             </tr>
             {% endfor %}
         </tbody>

@@ -6,6 +6,17 @@
 </head>
 <body>
     <h1>Liste des rendez-vous</h1>
+    {% if user.is_authenticated %}
+        <p>
+            Connecté : {{ user.username }}
+            <form method="post" action="{% url 'logout' %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit">Se déconnecter</button>
+            </form>
+        </p>
+    {% else %}
+        <p><a href="{% url 'login' %}">Se connecter</a></p>
+    {% endif %}
     <table border="1" cellpadding="6">
         <thead>
             <tr>

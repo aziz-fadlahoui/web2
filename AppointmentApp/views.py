@@ -3,6 +3,7 @@ from django.views.generic import CreateView, DetailView, ListView
 
 from AccountApp.models import Patient
 
+from .forms import AppointmentForm
 from .models import Appointment
 
 
@@ -39,7 +40,7 @@ class DetailRdvView(DetailView):
 
 class PrendreRdv(CreateView):
     model = Appointment
-    fields = ["doctor", "appointment_date", "reason"]
+    form_class = AppointmentForm
     template_name = "AppointmentApp/prendre_rdv.html"
 
     def get_context_data(self, **kwargs):
